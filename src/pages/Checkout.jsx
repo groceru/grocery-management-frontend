@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CheckCircle2 } from 'lucide-react'
+import { useStore } from '../context/StoreContext'
+export default function Checkout() {
+  const { cart, cartTotal, setCart, setOrders, user } = useStore()
+  const navigate = useNavigate()
+  const [method,setMethod] = useState('Delivery')
+  const [form,setForm] = useState({name:user?.name||'',phone:'',address:'',notes:''})
+  const [done,setDone] = useState(false)
+  const delivery = method==='Delivery' && cartTotal<499 ? 35 : 0
+  const change = e => setForm({...form,[e.target.name]:e.target.value})
+  const placeOrder = e => { e.preventDefault(); if(!cart.length) return; const order={id:Date.now(),date:new Date().toLocaleDateString('en-IN'),items:cart,total:cartTotal+delivery,method,status:'Placed',customer:form.name,phone:form.phone,address:form.address}; setOrders(old=>[order,...old]); setCart([]); setDone(true) }
+  if(done) return <main className="page-section container"><div className="success-card"><CheckCircle2 size={58}/><span className="eyebrow">ORDER CONFIRMED</span><h1>Thank you, {form.name}!</h1><p>Your order has been placed successfully. This is a demo confirmation; we’ll connect real order processing when the backend is ready.</p><Link to="/orders" className="primary-btn">View my orders</Link></div></main>
+  if(!cart.length) return <main className="page-section container empty-state"><h2>Your cart is empty</h2><Link to="/products" className="primary-btn">Shop groceries</Link></main>
+  return <main className="page-section container"><div className="page-title-row"><div><span className="eyebrow">ALMOST THERE</span><h1>Checkout</h1><p>Just a few details and your basket is ready.</p></div></div><form className="checkout-layout" onSubmit={placeOrder}><div className="form-card"><h3>Your details</h3><div className="form-grid"><label>Full name<input required name="name" value={form.name} onChange={change} placeholder="Your name"/></label><label>Phone number<input required name="phone" pattern="[0-9]{10}" value={form.phone} onChange={change} placeholder="10-digit mobile number"/></label><label className="wide">Delivery address<textarea name="address" required={method==='Delivery'} value={form.address} onChange={change} placeholder="House no., street, area, city"/></label><label className="wide">Order notes (optional)<input name="notes" value={form.notes} onChange={change} placeholder="Any special instructions?"/></label></div><h3 className="form-subhead">How would you like to receive it?</h3><div className="choice-row"><button type="button" className={method==='Delivery'?'choice-card selected':'choice-card'} onClick={()=>setMethod('Delivery')}><span>🛵</span><b>Home delivery</b><small>Delivered to your door</small></button><button type="button" className={method==='Pickup'?'choice-card selected':'choice-card'} onClick={()=>setMethod('Pickup')}><span>🛍️</span><b>Store pickup</b><small>Collect when ready</small></button></div></div><aside className="summary-card"><h3>Your order</h3>{cart.map(i=><div key={i.id}><span>{i.name} × {i.quantity}</span><b>₹{i.price*i.quantity}</b></div>)}<div><span>Subtotal</span><b>₹{cartTotal}</b></div><div><span>Delivery</span><b>{delivery?'₹35':'FREE'}</b></div><div className="summary-total"><span>Total</span><strong>₹{cartTotal+delivery}</strong></div><p className="summary-hint">Payment on delivery / at pickup for this demo.</p><button className="primary-btn full-btn" type="submit">Place order</button></aside></form></main>
+}

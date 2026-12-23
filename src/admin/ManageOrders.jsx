@@ -1,0 +1,7 @@
+import AdminLayout from './AdminLayout'
+import { useStore } from '../context/StoreContext'
+export default function ManageOrders() {
+ const {orders,setOrders}=useStore()
+ const update=(id,status)=>setOrders(old=>old.map(o=>o.id===id?{...o,status}:o))
+ return <AdminLayout title="Orders" subtitle="Review customer orders and update their status."><div className="admin-toolbar"><span>{orders.length} orders received</span></div>{orders.length?<div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Method</th><th>Status</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>#{String(o.id).slice(-6)}<small className="table-sub">{o.date}</small></td><td><b>{o.customer||'Customer'}</b><small className="table-sub">{o.phone}</small></td><td>{o.items.reduce((s,i)=>s+i.quantity,0)} items</td><td><b>₹{o.total}</b></td><td>{o.method}</td><td><select className="status-select" value={o.status} onChange={e=>update(o.id,e.target.value)}><option>Placed</option><option>Confirmed</option><option>Packed</option><option>Ready for pickup</option><option>Out for delivery</option><option>Delivered</option><option>Cancelled</option></select></td></tr>)}</tbody></table></div>:<div className="panel-empty large-empty">No orders have been placed yet. New customer orders will show up here.</div>}</AdminLayout>
+}

@@ -1,0 +1,8 @@
+import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { LayoutDashboard, Package, ClipboardList, ShoppingBasket, LogOut } from 'lucide-react'
+import { useStore } from '../context/StoreContext'
+export default function AdminLayout({children,title,subtitle}) {
+ const {user,setUser}=useStore();const navigate=useNavigate()
+ const logout=()=>{setUser(null);navigate('/login')}
+ return <div className="admin-shell"><aside className="admin-sidebar"><Link to="/" className="brand admin-brand"><span className="brand-mark"><ShoppingBasket size={21}/></span><span>fresh<span className="brand-accent">cart</span><small>STORE ADMIN</small></span></Link><div className="admin-profile"><div className="profile-avatar">A</div><span><b>{user?.name||'Store Admin'}</b><small>Administrator</small></span></div><nav><NavLink to="/admin" end><LayoutDashboard size={18}/> Dashboard</NavLink><NavLink to="/admin/products"><Package size={18}/> Products</NavLink><NavLink to="/admin/orders"><ClipboardList size={18}/> Orders</NavLink></nav><button className="sidebar-logout" onClick={logout}><LogOut size={17}/> Sign out</button><Link className="back-store" to="/">← Back to store</Link></aside><main className="admin-main"><header className="admin-topbar"><span>Store management</span><span className="admin-live"><i/> Store overview</span></header><div className="admin-content"><div className="admin-page-heading"><div><span className="eyebrow">FRESHCART ADMIN</span><h1>{title}</h1><p>{subtitle}</p></div></div>{children}</div></main></div>
+}
